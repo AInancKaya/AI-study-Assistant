@@ -145,6 +145,17 @@ Two evals, both on a committed sample: `evals/data/sample_notes.pdf` (8 pages of
 - Three of the four off-topic questions scored below `min_score` and were answered "not found" without calling the LLM (about 0.1–0.5 s); the fourth (lentil soup, 0.787) passed the gate and the model returned `found = false`.
 - **Misses**: one retrieval miss (the bias-variance question, no correct page in the top 6, and the live pipeline answered "not found") and two answers the judge marked as not grounded (questions 16 and 17, both on decision trees and random forests).
 
+### Hidden text in PDFs
+
+A PDF can contain text that no reader sees (white, transparent, covered, tiny or off the page) but that the
+model would read and might obey. Uploads are therefore checked against the drawn page, and text that cannot be
+seen is dropped. In a separate benchmark of prompt injection with `gemma2:9b`, this lowered successful attacks
+from 16 of 96 to 5 of 96, and the 24 ordinary requests still worked.
+
+It does **not** stop orders written in plain sight, and it did not help against attacks designed around it
+(2 of 28 with and without it). Only upload files you trust. Files uploaded before this change keep their old
+text until they are deleted and uploaded again.
+
 ## Testing
 
 | Command | What runs | Needs |
@@ -162,7 +173,7 @@ Tests that load the real embedder are marked `slow`; tests that call Ollama are 
 src/study_assistant/
   config.py          Settings (STUDY_ env vars)
   models.py          Shared Pydantic models
-  ingest/            pdf.py (text per page), chunking.py (overlapping chunks)
+  ingest/            pdf.py (text per page), visible.py (drops hidden text), chunking.py (overlapping chunks)
   embeddings.py      Embedder protocol and the e5 implementation
   store.py           Chroma vector store (add, search, list, delete)
   llm.py             LLMClient protocol and Ollama client
