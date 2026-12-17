@@ -17,6 +17,7 @@ dependencies = [
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.3",
     "pypdf>=7.1.1",
+    "pypdfium2>=5",
     "python-multipart>=0.0.34",
     "sentence-transformers>=6.3.0",
     "streamlit>=1.67.0",
